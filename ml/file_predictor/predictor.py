@@ -60,7 +60,7 @@ class FileRelevancePredictor:
                 continue
             docs.append(_tokenize(content))
             raw.append(content)
-            paths.append(str(path.relative_to(REPO_ROOT)))
+            paths.append(path.relative_to(REPO_ROOT).as_posix())
 
         self._vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
         self._matrix = self._vectorizer.fit_transform(docs)
