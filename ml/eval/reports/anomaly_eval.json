@@ -1,0 +1,130 @@
+{
+  "per_service": {
+    "auth": {
+      "windows_total": 677,
+      "windows_anomalous": 12,
+      "tp": 7,
+      "fp": 193,
+      "tn": 472,
+      "fn": 5,
+      "explained_fp": 0,
+      "genuine_fp": 193,
+      "precision": 0.035,
+      "recall": 0.5833333333333334,
+      "f1": 0.0660377358490566,
+      "pr_auc": 0.0882900330695215
+    },
+    "gateway": {
+      "windows_total": 677,
+      "windows_anomalous": 16,
+      "tp": 9,
+      "fp": 228,
+      "tn": 433,
+      "fn": 7,
+      "explained_fp": 40,
+      "genuine_fp": 188,
+      "precision": 0.0379746835443038,
+      "recall": 0.5625,
+      "f1": 0.07114624505928854,
+      "pr_auc": 0.0352475070760771
+    },
+    "orders": {
+      "windows_total": 677,
+      "windows_anomalous": 16,
+      "tp": 9,
+      "fp": 116,
+      "tn": 545,
+      "fn": 7,
+      "explained_fp": 8,
+      "genuine_fp": 108,
+      "precision": 0.072,
+      "recall": 0.5625,
+      "f1": 0.1276595744680851,
+      "pr_auc": 0.06869227731349892
+    },
+    "payment": {
+      "windows_total": 677,
+      "windows_anomalous": 14,
+      "tp": 9,
+      "fp": 97,
+      "tn": 566,
+      "fn": 5,
+      "explained_fp": 12,
+      "genuine_fp": 85,
+      "precision": 0.08490566037735849,
+      "recall": 0.6428571428571429,
+      "f1": 0.15,
+      "pr_auc": 0.07436232363629079
+    }
+  },
+  "pooled": {
+    "windows_total": 2708,
+    "windows_anomalous": 58,
+    "tp": 34,
+    "fp": 634,
+    "tn": 2016,
+    "fn": 24,
+    "precision": 0.05089820359281437,
+    "recall": 0.5862068965517241,
+    "f1": 0.09366391184573002,
+    "pr_auc": 0.04924041377137652
+  },
+  "incidents": {
+    "auth": {
+      "total_incidents": 4,
+      "detected": 4,
+      "missed": 0,
+      "ttd_seconds": [
+        2.145459,
+        6.691583,
+        4.58558,
+        2.130849
+      ],
+      "ttd_median": 3.3655195,
+      "ttd_mean": 3.88836775,
+      "ttd_p90": 6.0597821000000005
+    },
+    "gateway": {
+      "total_incidents": 4,
+      "detected": 4,
+      "missed": 0,
+      "ttd_seconds": [
+        2.640482,
+        19.417944,
+        16.734634,
+        7.783974
+      ],
+      "ttd_median": 12.259304,
+      "ttd_mean": 11.6442585,
+      "ttd_p90": 18.612951
+    },
+    "orders": {
+      "total_incidents": 4,
+      "detected": 4,
+      "missed": 0,
+      "ttd_seconds": [
+        2.412329,
+        3.508705,
+        22.695685,
+        0.496984
+      ],
+      "ttd_median": 2.9605170000000003,
+      "ttd_mean": 7.278425750000001,
+      "ttd_p90": 16.939591000000004
+    },
+    "payment": {
+      "total_incidents": 4,
+      "detected": 4,
+      "missed": 0,
+      "ttd_seconds": [
+        3.807163,
+        33.34734,
+        4.471938,
+        7.883608
+      ],
+      "ttd_median": 6.177773,
+      "ttd_mean": 12.377512250000002,
+      "ttd_p90": 25.708220400000005
+    }
+  }
+}

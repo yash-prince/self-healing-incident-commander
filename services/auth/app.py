@@ -1,0 +1,98 @@
+import asyncio
+import json
+import os
+import random
+import time
+import uuid
+from datetime import datetime, timezone
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+SERVICE = "auth"
+LOG_DIR = os.environ.get("LOG_DIR", "/var/log/app")
+UNLOGGED_PATHS = {"/health", "/_chaos"}
+
+chaos = {"latency_ms": 0}
+app = FastAPI(title=SERVICE)
+
+
+def log(level: str, message: str, **fields) -> None:
+    line = {
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "service": SERVICE,
+        "level": level,
+        "message": message,
+        **fields,
+    }
+    os.makedirs(LOG_DIR, exist_ok=True)
+    with open(os.path.join(LOG_DIR, f"{SERVICE}.jsonl"), "a") as f:
+        f.write(json.dumps(line) + "\n")
+
+
+@app.middleware("http")
+async def observe(request: Request, call_next):
+    if request.url.path in UNLOGGED_PATHS:
+        return await call_next(request)
+    if chaos["latency_ms"]:
+        await asyncio.sleep(chaos["latency_ms"] / 1000)
+    start = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception as exc:
+        log("ERROR", f"unhandled {exc.__class__.__name__}: {exc}", event="request",
+            method=request.method, path=request.url.path, status=500,
+            latency_ms=round((time.perf_counter() - start) * 1000, 2))
+        return JSONResponse({"detail": "internal server error"}, status_code=500)
+    latency_ms = round((time.perf_counter() - start) * 1000, 2)
+    level = "ERROR" if response.status_code >= 500 else "INFO"
+    log(level, "request handled", event="request", method=request.method,
+        path=request.url.path, status=response.status_code, latency_ms=latency_ms)
+    return response
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+@app.post("/login")
+async def login(req: LoginRequest):
+    if not req.username or not req.password:
+        raise HTTPException(status_code=400, detail="username and password required")
+    await asyncio.sleep(random.uniform(0.002, 0.008))  # simulated credential check
+    return {"token": f"tok_{uuid.uuid4().hex[:16]}", "user": req.username}
+
+
+class VerifyRequest(BaseModel):
+    token: str
+
+
+@app.post("/verify")
+async def verify(req: VerifyRequest):
+    await asyncio.sleep(random.uniform(0.001, 0.005))
+    if not req.token.startswith("tok_"):
+        raise HTTPException(status_code=401, detail="invalid token")
+    return {"valid": True}
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "service": SERVICE}
+
+
+class ChaosConfig(BaseModel):
+    latency_ms: int = 0
+
+
+@app.post("/_chaos")
+async def set_chaos(cfg: ChaosConfig):
+    chaos["latency_ms"] = cfg.latency_ms
+    log("WARNING", f"chaos config set: latency_ms={cfg.latency_ms}", event="chaos")
+    return chaos
+
+
+@app.get("/_chaos")
+async def get_chaos():
+    return chaos

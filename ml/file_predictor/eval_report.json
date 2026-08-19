@@ -1,0 +1,7 @@
+{
+  "n_faults": 7,
+  "n_files_indexed": 4,
+  "recall@1": 1.0,
+  "recall@5": 1.0,
+  "recall@10": 1.0
+}
